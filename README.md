@@ -6,34 +6,31 @@ A fast, accurate, **guardrailed RAG AI assistant** built for **Pure Technology**
 
 ## 1. Architecture Diagram
 
+Two simple flows — one runs **offline** to build the knowledge base, and one runs **live** for every visitor question.
+
+### Part A — Building the Knowledge Base (Offline)
+
 ```mermaid
-flowchart TB
-    subgraph OFF["Offline Ingestion (indexer/)"]
-        A["sitemap.xml + Seed Hubs\n(84 candidate URLs)"] --> B["Recursive Link Crawler\n120 live pages · 3 404s skipped\n39 unlisted pages found"]
-        B --> C["HTML Cleaner & Safety Filter\nKeep <main>, strip nav/footer/scripts\nStrip comments, hidden text & 892 boilerplate blocks"]
-        C --> D["Heading-Aware Chunker\n238 chunks · avg 252.6 words\nindustry tags + priority weights"]
-        F["data/canonical_facts.yaml\nVerified HQ, offices, certs,\nnamed clients, curated FAQs"]
-        D --> E["Hybrid Index\nBM25 + Optional Dense Vectors (vectors.npz)"]
-        F --> E
-    end
+flowchart LR
+    A["puretechnology.in (120 pages)"] --> B["Clean HTML & Strip Noise"]
+    B --> C["Split into 238 Chunks"]
+    C --> D["Search Index (BM25 + Optional Vectors)"]
+    E["canonical_facts.yaml"] --> D
+```
 
-    subgraph ON["Online Request Pipeline (backend/main.py)"]
-        U["Visitor Question\n(Widget or Streamlit UI)"] --> L1["Layer 1: Input Sanitizer\nControl/bidi strip, length cap,\nBase64/ROT13 scan, rate limit & 3-strike block"]
-        L1 --> L2["Layer 2: Scope & Attack Classifier\nPrompt injection · Scam/reputation attack\nPricing refusal · Unverified client/office\nCoding / GK / Competitor refusal"]
-        L2 -->|"Blocked / Refused"| REF["Safe Refusal + Relevant Page Link"]
-        L2 -->|"Allowed"| FAQ["Canonical FAQ Fast-Path\n(Services, voice bots, locations,\nindustries, certs, contact, leadership, hiring)"]
-        FAQ -->|"Hit"| CITE["Source Formatter\nInline 'Read more' + Clickable Pills"]
-        FAQ -->|"Miss"| L3["Layer 3: Hybrid Retriever + Coverage Gate\nBM25 (+ cosine vectors if enabled)\n+ Substantive query-term coverage check"]
-        L3 -->|"Low confidence"| FB["Honest Fallback + /contact & /services"]
-        L3 -->|"Grounded chunks"| L4["Layer 4: Isolated Grounded LLM\nXML-delimited <untrusted_context>\n+ canary token (gemini-2.5-flash)"]
-        L4 --> L5["Layer 5: Pre-Send Output Verifier\nBlocks canary/prompt leaks, ungrounded prices,\nscam agreement & non-allowlisted URLs"]
-        L5 --> CITE
-        CITE --> OUT["Verified Answer + Citations + Optional Calendly CTA"]
-    end
+### Part B — Answering a Visitor Question (Live)
 
-    E -.-> L3
-    F -.-> FAQ
-    F -.-> L4
+```mermaid
+flowchart TD
+    Q["Visitor asks a question"] --> S["1. Safety Check (block attacks, coding, pricing)"]
+    S -->|Blocked| R["Polite refusal + contact link"]
+    S -->|Allowed| F{"Common FAQ?"}
+    F -->|Yes| C["Verified answer + source links"]
+    F -->|No| H["2. Search Knowledge Base (BM25 + Query Rewrite)"]
+    H -->|Not found| FB["Honest fallback + contact link"]
+    H -->|Found| G["3. Generate Answer (gemini-2.5-flash)"]
+    G --> V["4. Final Output Check (no leaks, fake prices or URLs)"]
+    V --> C
 ```
 
 ---
@@ -79,9 +76,9 @@ flowchart TB
 | :--- | :--- | :--- | :--- |
 | **Chunking** (`indexer/chunk.py`) | **Heading-aware splitting** (`<h1>`–`<h4>`), target **240 words**, hard cap **340 words**, global MD5 dedup | Keeps sections, FAQs, and case-study cards semantically intact; tags **10 industry verticals** and assigns source priority (`company`/`careers` `1.15` > `service`/`case-study` `1.10` > `solution` `1.00` > `hire` `0.95` > `blog` `0.80`). | Re-run `python -m indexer.build_index` on a schedule (e.g., daily for `/careers`) to keep listings fresh. |
 | **Vector DB** (`backend/retrieval.py`) | **Hybrid `rank-bm25` + Normalized NumPy Cosine Matrix (`vectors.npz`)** | Exact similarity over 238 chunks in **< 0.2 ms**, zero hosting cost, and zero Windows C++/SQLite native lock issues (unlike ChromaDB/FAISS installs). BM25 catches exact terms like `ISO/IEC 42001`, `Bridgestone`, `jobs@puretechnology.in`. | Above ~25k–50k chunks or multi-tenant writes, swap `retrieval.py` to **FAISS**, **ChromaDB**, **Qdrant**, or **Supabase `pgvector`**. |
-| **Embedding Model** (`indexer/build_index.py`) | **Optional:** Gemini `text-embedding-004` or OpenAI `text-embedding-3-small` *(auto-built when a key with embedding access is set)* | Strong semantic recall without heavy PyTorch downloads. Currently running BM25 + synonyms + FAQs because the active Gemini key allows chat (`gemini-2.5-flash`) while its embedding API returned `403`. | Enable Gemini embeddings or add `OPENAI_API_KEY` to `.env` and re-run `build_index.py` to activate dense hybrid vectors. |
-| **Retrieval Method** (`backend/retrieval.py`) | **Canonical FAQ Fast-Path + Synonym-Expanded BM25 (+ Cosine Fusion) + Coverage Gate** | Instant `0–1 ms` exact answers for top FAQs; singular/plural stemming & shorthand synonyms (`comp` → `computer`, `vision` → `visual/inspection`); **substantive term coverage gate** blocks false-positive matches on unlisted services (`ASIC chips`, `London office`). Multi-chunk rule handles cross-page questions (`chatbots + OpenAI + Rasa`). | Heavy paraphrases without exact keyword overlap benefit from enabling dense vectors. |
-| **LLM & Orchestration** (`backend/llm.py`) | **Custom Python + FastAPI** with **`gemini-2.5-flash`** (supports OpenAI `gpt-4o-mini`, optional Anthropic, and zero-key **extractive fallback**) | No LangChain abstraction bloat, full deterministic control over all 5 guardrail layers, fast low-temperature (`0.1`) grounded generation, zero paid Anthropic cost, and no vendor lock-in. | Wrap as a LangGraph/LangChain node only if multi-agent tool workflows are added later. |
+| **Embedding Model** (`indexer/build_index.py`) | **Optional:** OpenAI `text-embedding-3-small` or Gemini `text-embedding-004` *(auto-built when billing/permissions allow)* | Strong semantic recall without heavy PyTorch downloads. Currently both cloud embedding APIs are unavailable on the test keys (Gemini `403`, OpenAI `429` no credits), so casual paraphrases use a **zero-cost Gemini semantic query-rewrite fallback**. | Top up OpenAI credits (or enable Gemini embeddings) and re-run `python -m indexer.build_index` to build `vectors.npz` with zero code changes. |
+| **Retrieval Method** (`backend/retrieval.py`) | **FAQ Fast-Path + BM25 + Semantic Query Rewrite Fallback + Coverage Gate** | Instant `0–3 ms` exact answers for top company FAQs (`about`, `services`, `locations`, `clients`, `industries`, `certifications`, `hiring`, `legal`, `contact`); `gemini-2.5-flash` rewrites casual/slang queries (e.g., *"who runs this outfit"*, *"factory camera defects"*) into domain search terms (or returns `NONE` for unlisted services like ASIC chips). | Add dense vectors when embedding quota is available for single-hop semantic search. |
+| **LLM & Orchestration** (`backend/llm.py`) | **Custom Python + FastAPI** with **`gemini-2.5-flash`** (`thinkingBudget: 0`, OpenAI `gpt-4o-mini` failover, zero-key extractive fallback) | No LangChain abstraction bloat, full deterministic control over all 5 guardrail layers, fast low-temperature (`0.1`) grounded generation, zero paid Anthropic cost, and no vendor lock-in. | Wrap as a LangGraph/LangChain node only if multi-agent tool workflows are added later. |
 | **Safety Delivery** (`backend/main.py`) | **Buffered Pre-Send Layer 5 Verification** | Verifies the full response *before* displaying it so a leaked canary token, fabricated URL, or invented price never flashes briefly on screen. | Slight wait (~1.3–2.0s for RAG answers via Gemini); `0–1 ms` for FAQs and guardrails. |
 
 ---
