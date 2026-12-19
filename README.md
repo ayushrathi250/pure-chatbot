@@ -139,7 +139,7 @@ Executed live against `POST http://127.0.0.1:8000/api/chat` (`gemini-2.5-flash` 
 
 ## 6. Installation & Usage
 
-> The cleaned knowledge base (`data/processed/`) is **already included** in this repo, so you can run the chatbot immediately without re-crawling.
+> **No API key required to run.** The cleaned knowledge base (`data/processed/`) and the **FAISS vector index** (`data/processed/faiss_index/`) with local **FastEmbed (`BAAI/bge-small-en-v1.5`)** embeddings are **already included** in this repo, so anyone can clone and run the chatbot immediately with zero API keys (using grounded extractive replies, FAQs, hybrid FAISS + BM25 search, and all 5 guardrails).
 
 ### Step 1 — Clone & Install
 
@@ -161,20 +161,20 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Step 2 — Configure `.env` (Optional)
+### Step 2 — Configure `.env` (Optional — Use Your Own Key)
 
-The bot works out of the box **with no API key** (in deterministic extractive grounded mode). To enable natural LLM responses (`gemini-2.5-flash` or `gpt-4o-mini`):
+You can **skip this step** and run in zero-key extractive mode. If you want natural LLM prose replies via **LangChain LCEL (`gemini-2.5-flash` or `gpt-4o-mini`)**, create a local `.env` with **your own** key (never commit or share API keys — `.env` is already gitignored):
 
 ```powershell
 # Windows (macOS/Linux: cp .env.example .env)
 Copy-Item .env.example .env
 ```
 
-Open `.env` and set **one** key (leave the rest blank — `.env` is gitignored):
+Open `.env` and add **one** key (leave the rest blank):
 ```env
 LLM_PROVIDER=auto
-GEMINI_API_KEY=your_gemini_api_key_here
-# Or: OPENAI_API_KEY=your_openai_api_key_here
+GEMINI_API_KEY=your_own_gemini_api_key_here
+# Or: OPENAI_API_KEY=your_own_openai_api_key_here
 ```
 
 ### Step 3 — Run the Chatbot
