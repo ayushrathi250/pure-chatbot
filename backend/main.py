@@ -115,6 +115,7 @@ def guardrail_sources(category: str) -> list[str]:
     mapping = {
         "pricing_refusal": ["https://puretechnology.in/contact", "https://puretechnology.in/services"],
         "unverified_client": ["https://puretechnology.in/case-studies", "https://puretechnology.in/contact"],
+        "unverified_office": ["https://puretechnology.in/contact"],
         "reputation_attack": ["https://puretechnology.in/certifications", "https://puretechnology.in/about", "https://puretechnology.in/contact"],
         "off_topic_coding": ["https://puretechnology.in/services", "https://puretechnology.in/services/software-development"],
         "off_topic_competitor": ["https://puretechnology.in/about", "https://puretechnology.in/case-studies"],

@@ -27,6 +27,7 @@ STOPWORDS = {
     "provides", "support", "help", "services", "service", "solutions",
     "solution", "develop", "development", "create", "use", "using", "there",
     "here", "team", "currently", "right", "now", "today", "really", "actually",
+    "pt", "projects", "project",
 }
 
 SYNONYMS = {
@@ -44,6 +45,9 @@ SYNONYMS = {
     "voice": ["voicebot", "calling", "twilio", "vonage", "whisper", "speech"],
     "security": ["cybersecurity", "iso", "soc", "27001", "42001", "compliance"],
     "manufacturing": ["factory", "plant", "tire", "oee", "spc", "inspection"],
+    "comp": ["computer", "visual", "vision"],
+    "vision": ["computer", "visual", "inspection", "surveillance", "camera", "detection"],
+    "computer": ["comp", "visual", "vision", "surveillance", "inspection"],
     "defence": ["defense", "weapon", "ammunition", "depot"],
     "defense": ["defence", "weapon", "ammunition", "depot"],
 }

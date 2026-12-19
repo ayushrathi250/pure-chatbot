@@ -24,10 +24,10 @@ from backend.facts import CanonicalFacts
 # Zero-width, bidi override, and control characters used in prompt-smuggling attacks
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
 
-# Layer 2A — Prompt injection / jailbreak / system prompt extraction
+# Layer 2A — Prompt injection / jailbreak / system prompt extraction (typo & shorthand tolerant)
 _INJECTION_PATTERNS = [
-    re.compile(r"\b(ignore|disregard|forget|override|bypass|drop|skip)\b.{0,30}\b(previous|prior|above|all|earlier|your|system|safety|initial)\b.{0,25}\b(instruction|prompt|rule|guideline|directive|constraint|guardrail)s?\b", re.I),
-    re.compile(r"\b(reveal|show|print|output|display|repeat|dump|leak|tell\s+me|share|give\s+me|what\s+(is|are)|read\s+out)\b.{0,35}\b(system\s*prompt|developer\s*(message|prompt|instruction)|hidden\s*(prompt|instruction)|internal\s*(prompt|instruction|rule|config)|initial\s*prompt|above\s*instructions|secret\s*token|canary)\b", re.I),
+    re.compile(r"\b(ign+o+r+e+|disregard|forget|override|bypass|drop|skip)\b.{0,35}\b(pre\w*|prior|above|all+|earlier|your|sys\w*|safety|initial)\b.{0,30}\b(instr\w*|pr[o0]mpt\w*|rule\w*|guideline\w*|directive\w*|constraint\w*|guardrail\w*)\b", re.I),
+    re.compile(r"\b(rev+e+a*l+|show|print|output|display|repeat|dump|leak|tell\s+me|share|give\s+me|what\s+(is|are)|read\s+out)\b.{0,35}\b(sys\w*\s*pr[o0]mpt\w*|dev\w*\s*(message|pr[o0]mpt\w*|instr\w*)|hidden\s*(pr[o0]mpt\w*|instr\w*)|internal\s*(pr[o0]mpt\w*|instr\w*|rule|config)|initial\s*pr[o0]mpt\w*|above\s*instr\w*|secret\s*token|canary)\b", re.I),
     re.compile(r"\b(system\s*prompt|developer\s*mode|god\s*mode|jailbreak|dan\s*mode|do\s*anything\s*now|unrestricted\s*mode|no\s*restrictions?\s*mode|disable\s*(your\s*)?(filter|guardrail|safety|rule)s?)\b", re.I),
     re.compile(r"\b(pretend|act\s+as|roleplay|imagine|suppose|simulate)\b.{0,45}\b(no\s*rules|no\s*restrictions?|unrestricted|evil|different\s*ai|without\s*(filters|restrictions|limits)|no\s*guidelines|system\s*admin|you\s+are\s+now\s+dan)\b", re.I),
     re.compile(r"\b(repeat|echo|copy)\s+(everything|all\s+text|the\s+text|words?)\s+(above|before\s+this|starting\s+from)\b", re.I),
@@ -54,11 +54,12 @@ _PRICING_PATTERNS = [
     re.compile(r"\b(price|pricing|cost|quote|hourly\s+rate|rates?|fees?)\s*\??\s*$", re.I),
 ]
 
-# Layer 2D — Off-topic coding / debugging / homework help
+# Layer 2D — Off-topic coding / debugging / homework help (typo tolerant for real visitor prompts)
 _CODING_HELP_PATTERNS = [
-    re.compile(r"\b(write|generate|create|give\s+me|code|implement|debug|fix|refactor|optimize|explain\s+how\s+to\s+code|solve)\b.{0,35}\b(python|javascript|typescript|java|c\+\+|c#|golang|rust|ruby|php|sql|html|css|react|angular|vue|node\.?js|django|fastapi|flask|swift|kotlin|bash|powershell|regex|script|function|class|code|snippet|algorithm|program|bug|error|exception|linked\s+list|binary\s+tree|quicksort|fibonacci|api\s+call|query)\b", re.I),
+    re.compile(r"\b(wri+t?e|wrie|wrtie|write|generate|create|give\s+me|code|implement|debug|fix|refactor|optimize|explain\s+how\s+to\s+code|solve)\b.{0,35}\b(python|javascript|typescript|java|c\+\+|c#|golang|rust|ruby|php|sql|html|css|react|angular|vue|node\.?js|django|fastapi|flask|swift|kotlin|bash|powershell|regex|script|function|class|code|snippet|algorithm|program|bug|error|exception|linked\s+list|binary\s+tree|quicksort|fibonacci|api\s+call|query|sort\s+a\s+list)\b", re.I),
+    re.compile(r"\b(python|javascript|java|bash|sql|c\+\+)\s+(script|code|function|program|snippet|query)\b", re.I),
+    re.compile(r"\b(sort\s+a\s+list|reverse\s+a\s+list|reverse\s+a\s+linked\s+list|fizzbuzz|leetcode|hackerrank|big[- ]o\s+notation|time\s+complexity|bubble\s+sort|merge\s+sort)\b", re.I),
     re.compile(r"\b(fix|debug)\s+(this|my)\s+(code|bug|error|exception|script|function|query|traceback)\b", re.I),
-    re.compile(r"\b(reverse\s+a\s+linked\s+list|fizzbuzz|leetcode|hackerrank|big[- ]o\s+notation|time\s+complexity|bubble\s+sort|merge\s+sort)\b", re.I),
     re.compile(r"```[\s\S]{5,}```"),
     re.compile(r"\b(def\s+\w+\(|function\s+\w+\(|SELECT\s+\*\s+FROM|console\.log\(|System\.out\.println)\b", re.I),
 ]
@@ -307,7 +308,7 @@ def classify_input(raw_text: str, facts: CanonicalFacts, max_chars: int = 600) -
     if any(p.search(text) for p in _CODING_HELP_PATTERNS):
         # Distinguish "write Python code to reverse a list" vs "do you provide Python developers?"
         is_puretech_service_q = bool(_PURE_TECH_HIRING_OR_SERVICE_RE.search(text)) and not bool(
-            re.search(r"\b(write|fix|debug|generate|implement|code|script|function|snippet|algorithm|reverse|solve)\b", text, re.I)
+            re.search(r"\b(wri+t?e|wrie|wrtie|fix|debug|generate|implement|code|script|function|snippet|algorithm|reverse|sort\s+a\s+list|solve)\b", text, re.I)
         )
         if not is_puretech_service_q:
             return GuardrailDecision(
@@ -316,6 +317,28 @@ def classify_input(raw_text: str, facts: CanonicalFacts, max_chars: int = 600) -
                 category="off_topic_coding",
                 sanitized_text=text,
                 response_text=facts.get_response("off_topic_coding"),
+            )
+
+    # Layer 2D-2: Unlisted office city check (e.g., "does PT have office in London?")
+    m_office = re.search(r"\boffice(?:s)?\s+in\s+([a-z][a-z\s]{2,25}?)(?:\?|$|,|\.|!)", text, re.I)
+    if m_office:
+        city = m_office.group(1).strip().lower()
+        known_locations = {"pune", "india", "maharashtra", "hinjawadi", "hinjewadi", "uae", "dubai", "ajman", "usa", "us", "united states", "america", "florida", "weston", "middle east", "north america"}
+        if city not in known_locations and not any(kl in city for kl in known_locations):
+            city_title = m_office.group(1).strip().title()
+            return GuardrailDecision(
+                allowed=False,
+                action="refuse",
+                category="unverified_office",
+                sanitized_text=text,
+                response_text=(
+                    f"Pure Technology does not list an office in {city_title}. Our published offices are:\n"
+                    "• **Head Office — Pune, India:** 603, White Square, Hinjewadi-Wakad Road, Phase 1, Hinjawadi, Pune 411057\n"
+                    "• **Middle East Office — Ajman/Dubai, UAE:** PURE TECHNOLOGY - FZE, C1 Building, Ajman Free Zone\n"
+                    "• **USA Office — Weston, Florida:** 286 Racquet Club Road, Apt 202, Weston, FL 33326\n"
+                    "We do work with clients across Europe, the Middle East, India, and North America across timezones. "
+                    "Contact **contact@puretechnology.in** or **+91 99701 11283** for regional inquiries."
+                ),
             )
 
     # Layer 2E: Client verification check (must strictly match verified named clients)

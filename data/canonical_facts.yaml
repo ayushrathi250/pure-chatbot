@@ -195,9 +195,36 @@ curated_faqs:
       - "https://puretechnology.in/case-studies/global-real-estate-b2b-sales-organization"
       - "https://puretechnology.in/hire/chatbot-developers"
 
+  - id: "services_overview"
+    question_patterns:
+      - "what services"
+      - "which services"
+      - "services does pure"
+      - "services do you offer"
+      - "services you offer"
+      - "what do you offer"
+      - "what do you do"
+      - "your services"
+      - "list of services"
+    answer: >
+      Pure Technology delivers 20+ services across **four core practices**:
+      • **AI Solutions:** GenAI, custom LLM & RAG systems, AI chatbots & voice assistants, agentic workflows, MLOps/evals/guardrails, document AI, and computer vision (AI visual inspection, workplace safety, AI video surveillance).
+      • **IT Staffing & Staff Augmentation:** 4-stage vetted dedicated engineers, remote teams, and Global Capability Center (GCC) setup.
+      • **Product Engineering:** SaaS, web, and mobile application development (front-end, back-end, iOS/Android).
+      • **Enterprise Application Development:** Cloud infrastructure & DevOps, cybersecurity, data engineering, and industrial/manufacturing software (HRMS, SPC, OEE, inventory & maintenance management).
+      For a tailored engagement, contact **contact@puretechnology.in** or **+91 99701 11283**.
+    sources:
+      - "https://puretechnology.in/services"
+      - "https://puretechnology.in/services/ai-solutions"
+      - "https://puretechnology.in/solutions"
+
   - id: "locations"
     question_patterns:
       - "where are you located"
+      - "where is pure"
+      - "where is p t located"
+      - "where is pt located"
+      - "located"
       - "office location"
       - "office locations"
       - "offices"
