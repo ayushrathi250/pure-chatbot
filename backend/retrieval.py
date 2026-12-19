@@ -27,7 +27,8 @@ STOPWORDS = {
     "provides", "support", "help", "services", "service", "solutions",
     "solution", "develop", "development", "create", "use", "using", "there",
     "here", "team", "currently", "right", "now", "today", "really", "actually",
-    "pt", "projects", "project",
+    "pt", "projects", "project", "whats", "wheres", "heres", "thats", "dont",
+    "cant", "wont", "doesnt", "didnt", "isnt", "arent", "im", "ive", "youre",
 }
 
 SYNONYMS = {
@@ -48,6 +49,10 @@ SYNONYMS = {
     "comp": ["computer", "visual", "vision"],
     "vision": ["computer", "visual", "inspection", "surveillance", "camera", "detection"],
     "computer": ["comp", "visual", "vision", "surveillance", "inspection"],
+    "location": ["located", "office", "offices", "address", "pune", "headquarters"],
+    "locations": ["located", "office", "offices", "address", "pune", "headquarters"],
+    "address": ["location", "located", "office", "offices", "pune"],
+    "city": ["location", "located", "office", "pune", "ajman", "weston"],
     "defence": ["defense", "weapon", "ammunition", "depot"],
     "defense": ["defence", "weapon", "ammunition", "depot"],
 }
