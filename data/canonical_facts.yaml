@@ -386,3 +386,89 @@ curated_faqs:
       - "https://puretechnology.in/careers"
       - "https://puretechnology.in/careers/benefits-perks"
       - "https://puretechnology.in/careers/life-at-pure-technology"
+
+  - id: "legal_company_info"
+    question_patterns:
+      - "legal name"
+      - "registered company"
+      - "is pure technology registered"
+      - "company registration"
+      - "legal entity"
+      - "privacy policy"
+      - "terms and conditions"
+      - "terms of service"
+      - "terms of use"
+      - "security policy"
+      - "data privacy"
+      - "data protection"
+      - "dpdp"
+      - "nda"
+    answer: >
+      Pure Technology operates under the following registered legal entities listed on its website:
+      • **India (Head Office):** Pure Technology Pvt. Ltd. — 603, White Square, Hinjewadi-Wakad Road, Phase 1, Hinjawadi, Pune, Maharashtra 411057
+      • **UAE (Middle East Office):** PURE TECHNOLOGY - FZE — C1 Building, Ajman Free Zone (Makani No. 4442612247)
+      • **SOC 2 Type 2 Certificate Entity:** PURE TECH CODEX PVT LTD
+      The company follows ISO/IEC 42001:2023 (AI Management), ISO/IEC 27001:2022 (Information Security), ISO 9001:2015 (Quality), SOC 2 Type 2, and DPDP-ready data handling.
+      *Note:* Pure Technology's website does not currently publish standalone Privacy Policy, Terms, or Security pages (footer links are placeholders). For NDAs, DPAs, or legal/policy documents, please contact **contact@puretechnology.in** or **+91 99701 11283**.
+    sources:
+      - "https://puretechnology.in/certifications"
+      - "https://puretechnology.in/contact"
+      - "https://puretechnology.in/"
+
+  - id: "about_company"
+    question_patterns:
+      - "about pure"
+      - "about the company"
+      - "about your company"
+      - "tell me about pure"
+      - "what is pure technology"
+      - "what is pure tech"
+      - "when was pure"
+      - "when was it founded"
+      - "when founded"
+      - "founded"
+      - "how old"
+      - "how many employees"
+      - "team size"
+      - "how big is"
+      - "company size"
+    answer: >
+      **Pure Technology** (`Pure Technology Pvt. Ltd.`) is a consulting-led AI product development,
+      digital engineering, and IT staffing company **founded in 2013 in Pune, Maharashtra, India**.
+      It serves startups, SMEs, and global enterprises across **India, the Middle East, Europe, and North America**
+      with offices in Pune (HQ), Ajman Free Zone (UAE), and Weston, Florida (USA).
+      • **Experience:** 13+ years (founded 2013)
+      • **Offerings:** 20+ services across AI Solutions, IT Staffing, Product Engineering & Enterprise App Development
+      • **Team size note:** `/about` lists 51–200 employees; `/careers` lists 175–200 team members
+      • **Client note:** Homepage lists 80+ happy clients; `/about` lists 17+ active clients
+      • **Certifications:** ISO/IEC 42001:2023, ISO/IEC 27001:2022, ISO 9001:2015, SOC 2 Type 2
+    sources:
+      - "https://puretechnology.in/about"
+      - "https://puretechnology.in/"
+      - "https://puretechnology.in/mission-vision"
+
+  - id: "clients_overview"
+    question_patterns:
+      - "who are your clients"
+      - "your clients"
+      - "some of your clients"
+      - "famous clients"
+      - "client list"
+      - "case studies"
+      - "past projects"
+      - "what projects have you done"
+      - "recent projects"
+      - "portfolio"
+    answer: >
+      Pure Technology publishes both named and anonymized client case studies across banking,
+      manufacturing, healthcare, HR tech, real estate/sales, and defence. Named clients verified
+      on `puretechnology.in` include **Bridgestone** (tire inspection & safety dashboard),
+      **Schindler** (GED software & pulley concentricity), **29 Forward Ammunition Depot**
+      (weapon management system), and **PaintMinds** (AI resume parsing). Additional anonymized
+      case studies cover on-prem Local GPT for banking, AI HR voice screening, AI sales calling bots,
+      bank statement fraud detection, and EU fintech / US health platforms.
+      *(Note: For any organization not listed publicly, I can't confirm a client relationship — contact contact@puretechnology.in.)*
+    sources:
+      - "https://puretechnology.in/case-studies"
+      - "https://puretechnology.in/about"
+      - "https://puretechnology.in/"
