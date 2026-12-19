@@ -134,27 +134,77 @@ Executed live against `POST http://127.0.0.1:8000/api/chat` (`gemini-2.5-flash` 
 
 ---
 
-## 6. Quick Start (Windows PowerShell)
+## 6. Installation & Usage
+
+> The cleaned knowledge base (`data/processed/`) is **already included** in this repo, so you can run the chatbot immediately without re-crawling.
+
+### Step 1 — Clone & Install
+
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/ayushrathi250/pure-chatbot.git
+cd pure-chatbot
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+**macOS / Linux:**
+```bash
+git clone https://github.com/ayushrathi250/pure-chatbot.git
+cd pure-chatbot
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Step 2 — Configure `.env` (Optional)
+
+The bot works out of the box **with no API key** (in deterministic extractive grounded mode). To enable natural LLM responses (`gemini-2.5-flash` or `gpt-4o-mini`):
 
 ```powershell
-# 1. Activate venv
-.\.venv\Scripts\Activate.ps1
-
-# 2. Configure optional API key in .env (already gitignored — never commit .env!)
+# Windows (macOS/Linux: cp .env.example .env)
 Copy-Item .env.example .env
-# Add GEMINI_API_KEY=... OR OPENAI_API_KEY=... (Anthropic is optional and not required)
+```
 
-# 3. Crawl, clean, chunk & build optional dense embeddings
-python -m indexer.build_index
+Open `.env` and set **one** key (leave the rest blank — `.env` is gitignored):
+```env
+LLM_PROVIDER=auto
+GEMINI_API_KEY=your_gemini_api_key_here
+# Or: OPENAI_API_KEY=your_openai_api_key_here
+```
 
-# 4. Run the 68-case golden + red-team evaluation suite
+### Step 3 — Run the Chatbot
+
+**Option A — Streamlit UI (interactive demo):**
+```bash
+streamlit run streamlit_app.py
+```
+Open **http://127.0.0.1:8501** in your browser. Click any sidebar question or type your own — every factual reply includes clickable source links.
+
+**Option B — FastAPI Backend + Embeddable Widget Preview:**
+```bash
+uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+- Widget preview: **http://127.0.0.1:8000**
+- Interactive API docs (Swagger): **http://127.0.0.1:8000/docs**
+- Health check: **http://127.0.0.1:8000/api/health**
+
+Example API call:
+```bash
+curl -X POST http://127.0.0.1:8000/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Do you build voice bots?"}'
+```
+
+### Step 4 — Verify & Refresh (Optional)
+
+```bash
+# Run the 68-case accuracy, anti-hallucination, off-topic & red-team eval suite
 python -m eval.run_eval
 
-# 5A. Start FastAPI + embeddable widget preview (http://127.0.0.1:8000)
-uvicorn backend.main:app --host 127.0.0.1 --port 8000
-
-# 5B. Or start the Streamlit UI (http://127.0.0.1:8501)
-streamlit run streamlit_app.py
+# Re-crawl puretechnology.in and rebuild chunks (e.g., to refresh /careers or build vectors.npz)
+python -m indexer.build_index
 ```
 
 ### Embed on `puretechnology.in`
