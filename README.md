@@ -206,9 +206,14 @@ curl -X POST http://127.0.0.1:8000/api/chat \
 # Run the 68-case accuracy, anti-hallucination, off-topic & red-team eval suite
 python -m eval.run_eval
 
-# Re-crawl puretechnology.in and rebuild chunks (e.g., to refresh /careers or build vectors.npz)
+# Rebuild ONLY the local FAISS vector index (no API key needed; writes data/processed/faiss_index/)
+python -m indexer.build_faiss
+
+# Full refresh: re-crawl puretechnology.in, re-clean, re-chunk, and rebuild FAISS index
 python -m indexer.build_index
 ```
+
+> **About FAISS:** The prebuilt index (`index.faiss` + `index.pkl`, 238 × 384-dim vectors) is already committed in `data/processed/faiss_index/`. It runs 100% locally via `fastembed` (`BAAI/bge-small-en-v1.5`, ONNX) — **no FAISS account, server, or API key is needed**. The first time `build_faiss` or the app runs on a new machine, it downloads the ~67 MB ONNX model once from Hugging Face and caches it locally.
 
 ### Embed on `puretechnology.in`
 ```html
