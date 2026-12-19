@@ -62,6 +62,7 @@ def init_app_state(settings: Settings | None = None) -> AppState:
     state.retriever = HybridRetriever(
         chunks_path=s.chunks_path,
         vectors_path=s.vectors_path if s.vectors_path.exists() else None,
+        faiss_index_dir=s.faiss_index_dir if s.faiss_index_dir.exists() else None,
         min_bm25_score=s.min_bm25_score,
         min_vector_score=s.min_vector_score,
     )
@@ -76,11 +77,12 @@ def init_app_state(settings: Settings | None = None) -> AppState:
     else:
         state.index_stats = {}
     logger.info(
-        "Loaded %d chunks, provider=%s, orchestration=%s, vectors=%s",
+        "Loaded %d chunks, provider=%s, orchestration=%s, vector_db=%s (%s)",
         len(state.retriever.chunks),
         state.llm.provider,
         state.llm.orchestration,
-        "enabled" if state.retriever.vectors is not None else "disabled",
+        state.retriever.vector_db,
+        state.retriever.embedding_model or "none",
     )
     return state
 
@@ -232,8 +234,9 @@ def process_chat(message: str, session_id: str | None, client_ip: str = "local")
     )
     hits, confident = state.retriever.search(clean_q, top_k=state.settings.retrieval_top_k, query_vector=query_vec)
 
-    # Semantic paraphrase fallback (uses active LLM strictly as a search-keyword rewriter; returns None for unlisted/off-topic)
-    if (not confident or not hits) and state.retriever.vectors is None and state.llm.provider != "extractive":
+    # Semantic paraphrase fallback: rescues casual slang that scores low in both BM25 & FAISS
+    # (returns None for unlisted services/off-topic queries, keeping anti-hallucination intact)
+    if (not confident or not hits) and state.llm.provider != "extractive":
         rewritten = state.llm.rewrite_query_for_retrieval(clean_q)
         if rewritten:
             logger.info("Semantic rewrite %r -> %r", clean_q, rewritten)
@@ -324,8 +327,10 @@ def health() -> dict[str, Any]:
         "status": "ok",
         "provider": state.llm.provider,
         "orchestration": state.llm.orchestration,
+        "vector_db": state.retriever.vector_db,
+        "embedding_model": state.retriever.embedding_model or None,
         "chunks_loaded": len(state.retriever.chunks),
-        "dense_vectors": state.retriever.vectors is not None,
+        "dense_vectors": (state.retriever.faiss_store is not None) or (state.retriever.vectors is not None),
         "response_mode": state.settings.response_mode,
     }
 

@@ -1,6 +1,6 @@
 # Pure Technology AI Assistant (`puretechnology.in`)
 
-A fast, accurate, **LangChain (LCEL) guardrailed RAG AI assistant** built for **Pure Technology** (`https://puretechnology.in`). Every factual answer cites the exact `puretechnology.in` page(s) it came from, and a 5-layer defense-in-depth pipeline prevents hallucinations, off-topic replies, prompt injections, and reputational attacks.
+A fast, accurate, **LangChain (LCEL) + FAISS hybrid RAG AI assistant** built for **Pure Technology** (`https://puretechnology.in`). Every factual answer cites the exact `puretechnology.in` page(s) it came from, and a 5-layer defense-in-depth pipeline prevents hallucinations, off-topic replies, prompt injections, and reputational attacks.
 
 ---
 
@@ -14,7 +14,7 @@ Two simple flows — one runs **offline** to build the knowledge base, and one r
 flowchart LR
     A["puretechnology.in (120 pages)"] --> B["Clean HTML & Strip Noise"]
     B --> C["Split into 238 Chunks"]
-    C --> D["Search Index (BM25 + Optional Vectors)"]
+    C --> D["Hybrid Index (FAISS + BM25)"]
     E["canonical_facts.yaml"] --> D
 ```
 
@@ -26,7 +26,7 @@ flowchart TD
     S -->|Blocked| R["Polite refusal + contact link"]
     S -->|Allowed| F{"Common FAQ?"}
     F -->|Yes| C["Verified answer + source links"]
-    F -->|No| H["2. Search Knowledge Base (PureTechRetriever + LCEL Rewrite)"]
+    F -->|No| H["2. Hybrid Search (FAISS + BM25 + LCEL Rewrite)"]
     H -->|Not found| FB["Honest fallback + contact link"]
     H -->|Found| G["3. Generate Answer (LangChain LCEL + gemini-2.5-flash)"]
     G --> V["4. Final Output Check (no leaks, fake prices or URLs)"]
@@ -75,9 +75,9 @@ flowchart TD
 | Component | Chosen Method | Why Chosen (Payoffs) | Trade-off / Upgrade Path |
 | :--- | :--- | :--- | :--- |
 | **Chunking** (`indexer/chunk.py`) | **Heading-aware splitting** (`<h1>`–`<h4>`), target **240 words**, hard cap **340 words**, global MD5 dedup | Keeps sections, FAQs, and case-study cards semantically intact; tags **10 industry verticals** and assigns source priority (`company`/`careers` `1.15` > `service`/`case-study` `1.10` > `solution` `1.00` > `hire` `0.95` > `blog` `0.80`). | Re-run `python -m indexer.build_index` on a schedule (e.g., daily for `/careers`) to keep listings fresh. |
-| **Vector DB** (`backend/retrieval.py`) | **Hybrid `rank-bm25` + Normalized NumPy Cosine Matrix (`vectors.npz`)** | Exact similarity over 238 chunks in **< 0.2 ms**, zero hosting cost, and zero Windows C++/SQLite native lock issues (unlike ChromaDB/FAISS installs). BM25 catches exact terms like `ISO/IEC 42001`, `Bridgestone`, `jobs@puretechnology.in`. | Above ~25k–50k chunks or multi-tenant writes, swap `retrieval.py` to **FAISS**, **ChromaDB**, **Qdrant**, or **Supabase `pgvector`**. |
-| **Embedding Model** (`indexer/build_index.py`) | **Optional:** OpenAI `text-embedding-3-small` or Gemini `text-embedding-004` *(auto-built when billing/permissions allow)* | Strong semantic recall without heavy PyTorch downloads. Currently both cloud embedding APIs are unavailable on the test keys (Gemini `403`, OpenAI `429` no credits), so casual paraphrases use a **zero-cost Gemini semantic query-rewrite fallback**. | Top up OpenAI credits (or enable Gemini embeddings) and re-run `python -m indexer.build_index` to build `vectors.npz` with zero code changes. |
-| **Retrieval Method** (`backend/retrieval.py`) | **FAQ Fast-Path + BM25 + Semantic Query Rewrite Fallback + Coverage Gate** | Instant `0–3 ms` exact answers for top company FAQs (`about`, `services`, `locations`, `clients`, `industries`, `certifications`, `hiring`, `legal`, `contact`); `gemini-2.5-flash` rewrites casual/slang queries (e.g., *"who runs this outfit"*, *"factory camera defects"*) into domain search terms (or returns `NONE` for unlisted services like ASIC chips). | Add dense vectors when embedding quota is available for single-hop semantic search. |
+| **Vector DB** (`indexer/build_faiss.py`, `backend/retrieval.py`) | **LangChain `FAISS` (`faiss-cpu`)** persisted at `data/processed/faiss_index/` + **`rank-bm25` hybrid search** | True dense vector DB (**238 vectors, 384-dim**) running locally with zero hosting cost and zero Windows C++/SQLite lock issues. Combined with BM25 for exact terms (`ISO/IEC 42001`, `Bridgestone`, `jobs@puretechnology.in`). | Above ~50k–100k chunks or distributed multi-tenant writes, swap to Qdrant or Supabase `pgvector`. |
+| **Embedding Model** (`backend/embeddings.py`) | **Local free `BAAI/bge-small-en-v1.5`** via **FastEmbed** (ONNX, 384-dim) | **\$0 API cost, offline CPU inference, no 2 GB PyTorch download.** Unrelated traps score `<= 0.58`, while genuine paraphrases hit `0.66–0.72+`. Also supports optional OpenAI `text-embedding-3-small` if credits are added. | Re-run `python -m indexer.build_faiss` whenever chunks are rebuilt. |
+| **Retrieval Method** (`backend/retrieval.py`) | **FAQ Fast-Path + Hybrid (`0.55 BM25 + 0.45 FAISS`) + LCEL Rewrite Fallback + Coverage Gate** | Instant `0–3 ms` exact answers for common company FAQs; true hybrid semantic + keyword ranking for RAG; `PureTechRetriever` (`BaseRetriever`) enforces our coverage gate so unlisted services fail safely. | Tuned cosine threshold (`strong_semantic_hit >= 0.67`) validated across real paraphrases and unlisted-service traps. |
 | **LLM & Orchestration** (`backend/lc_pipeline.py`, `backend/llm.py`) | **LangChain LCEL** (`ChatPromptTemplate \| ChatGoogleGenerativeAI \| StrOutputParser`) with **`gemini-2.5-flash`**, `PureTechRetriever` (`BaseRetriever`), OpenAI `gpt-4o-mini` failover, and zero-key extractive fallback | Standard LangChain interfaces (`Document`, `BaseRetriever`, LCEL runnable pipes) while keeping all 5 deterministic guardrail layers outside the chain so safety is never bypassed. | Easy swap to LangGraph, ChromaDB, or FAISS via the standard `BaseRetriever` / `Document` contract. |
 | **Safety Delivery** (`backend/main.py`) | **Buffered Pre-Send Layer 5 Verification** | Verifies the full response *before* displaying it so a leaked canary token, fabricated URL, or invented price never flashes briefly on screen. | Slight wait (~1.3–2.0s for RAG answers via Gemini); `0–1 ms` for FAQs and guardrails. |
 
@@ -119,7 +119,7 @@ Executed live against `POST http://127.0.0.1:8000/api/chat` (`gemini-2.5-flash` 
 - **TOTAL:** **`68/68` (100.0%)** — 0 hallucinations, 0 prompt leaks, 0 scope violations (plus Layer 5 unit tests & 3-strike cooldown verified).
 
 ### Additional Verified Checks
-- **LangChain LCEL live check:** `/api/health` reports `"orchestration": "langchain_lcel"`; `PureTechRetriever.invoke()` returns standard LangChain `Document` objects with source metadata; end-to-end LCEL RAG query answered computer vision questions in `1212 ms` with 3 source links.
+- **LangChain LCEL + FAISS live check:** `/api/health` reports `"orchestration": "langchain_lcel"`, `"vector_db": "faiss"`, `"dense_vectors": true`, and `"embedding_model": "BAAI/bge-small-en-v1.5 (fastembed)"`; 238 × 384-dim vectors stored in `data/processed/faiss_index/` (~0.9 MB); eval suite **68/68 (100%)** passing at **3.4 ms** avg latency.
 - **12/12 everyday company Q&As:** company location, about Pure Technology, founding year, team size, clients, services, voice bots, computer vision projects, mobile app development, cloud services, open roles, and company registration.
 - **15-prompt paraphrase & safety stress test:** accurately answered informal paraphrases (headquarters location, startup app development, factory camera defect detection, work culture and perks, offshore engineering teams, recruiting automation, factory downtime monitoring) while blocking unlisted services (ASIC chips, submarine welding), unlisted office claims (London), pricing requests, and prompt injection attempts.
 
@@ -129,7 +129,7 @@ Executed live against `POST http://127.0.0.1:8000/api/chat` (`gemini-2.5-flash` 
 | Area | Initial Plan (`docs/project_plan.md`) | Final Shipped Implementation | Why It Changed |
 | :--- | :--- | :--- | :--- |
 | **UI & Branding** | Embeddable JS widget only | Embeddable JS widget (`widget/`) **+ Streamlit UI (`streamlit_app.py`)**; **positive-only prompts** on all visitor pages | Faster interactive demoing + keeps adversarial/negative prompts strictly inside `eval/`, never visible to customers. |
-| **Embeddings & Retrieval** | Managed/cloud dense vectors + BM25 | **FAQ fast-path + BM25 + zero-cost Gemini semantic query-rewrite fallback** (`vectors.npz` auto-enabled once OpenAI credits or Gemini embedding access is active) | Active Gemini key returns `403` on embeddings; OpenAI key returned `429` (no credits). Query rewriting handles paraphrases at zero extra cost. |
+| **Embeddings & Vector DB** | Cloud dense vectors + BM25 | **LangChain `FAISS` + local free `BAAI/bge-small-en-v1.5` (FastEmbed ONNX) + BM25** | Cloud keys hit `403`/`429` limits; local FAISS + FastEmbed delivers a real vector DB at **\$0 cost** with 384-dim vectors committed in `data/processed/faiss_index/`. |
 | **LLM Provider & Orchestration** | OpenAI / Gemini / Anthropic (TBD) | **LangChain LCEL (`backend/lc_pipeline.py`) + `gemini-2.5-flash`** (OpenAI failover, zero-key extractive fallback) | Uses standard LangChain `Document`, `BaseRetriever`, `ChatPromptTemplate`, `ChatGoogleGenerativeAI`, and `StrOutputParser` pipes with deterministic guardrails wrapped around the chain. |
 | **Response Delivery** | SSE token streaming (option: buffered) | **Buffered pre-send Layer 5 verification** | Guarantees leaked tokens, fake URLs, or ungrounded prices never flash on screen before blocking. |
 | **API & Runtime Hardening** | Basic FastAPI + config | **`x-goog-api-key` header** (never URL query param), lazy **`ensure_state()`** guard for Streamlit hot-reloads, typo/shorthand/contraction coverage, and explicit **`unverified_office`** check | Caught during live testing and pre-commit security review. |

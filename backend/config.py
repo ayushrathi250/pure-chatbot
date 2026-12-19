@@ -34,6 +34,7 @@ class Settings:
     chunks_path: Path = PROJECT_ROOT / "data" / "processed" / "chunks.jsonl"
     pages_path: Path = PROJECT_ROOT / "data" / "processed" / "pages.jsonl"
     vectors_path: Path = PROJECT_ROOT / "data" / "processed" / "vectors.npz"
+    faiss_index_dir: Path = PROJECT_ROOT / "data" / "processed" / "faiss_index"
     index_stats_path: Path = PROJECT_ROOT / "data" / "processed" / "index_stats.json"
     widget_dir: Path = PROJECT_ROOT / "widget"
 

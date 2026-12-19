@@ -89,7 +89,17 @@ def main() -> None:
     crawl_manifest = crawl_site(raw_dir)
     clean_stats = clean_crawled_pages(raw_dir, pages_path)
     chunk_stats = chunk_pages(pages_path, chunks_path)
-    has_vectors = build_embeddings_if_configured(chunks_path, vectors_path)
+
+    # Always build local FAISS vector index (free ONNX FastEmbed — zero API credits required)
+    faiss_count = 0
+    try:
+        from indexer.build_faiss import build_faiss_index
+
+        faiss_count = build_faiss_index(chunks_path, processed_dir / "faiss_index")
+    except Exception as exc:
+        print(f"[warn] FAISS build skipped: {exc}")
+
+    has_vectors = faiss_count > 0 or build_embeddings_if_configured(chunks_path, vectors_path)
 
     report = {
         "built_at": datetime.now(timezone.utc).isoformat(),

@@ -59,8 +59,9 @@ with st.sidebar:
 
     st.info(
         f"**Provider:** `{state.llm.provider}`  \n"
-        f"**Dense vectors:** `{'enabled' if state.retriever.vectors is not None else 'BM25 + FAQ'}`  \n"
-        f"**Safety mode:** `{state.settings.response_mode}`"
+        f"**Orchestration:** `{state.llm.orchestration}`  \n"
+        f"**Vector DB:** `{state.retriever.vector_db}`  \n"
+        f"**Embeddings:** `{state.retriever.embedding_model or 'BM25 + FAQ'}`"
     )
 
     st.subheader("Popular questions")

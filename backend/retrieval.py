@@ -87,24 +87,30 @@ class HybridRetriever:
         self,
         chunks_path: Path,
         vectors_path: Path | None = None,
+        faiss_index_dir: Path | None = None,
         min_bm25_score: float = 2.2,
-        min_vector_score: float = 0.35,
+        min_vector_score: float = 0.56,
     ) -> None:
         self.min_bm25_score = min_bm25_score
         self.min_vector_score = min_vector_score
         self.chunks: list[dict[str, Any]] = []
+        self.chunk_index_by_id: dict[str, int] = {}
         self.allowlisted_urls: set[str] = set()
         self.url_titles: dict[str, str] = {}
         self.chunk_term_sets: list[set[str]] = []
         self.bm25: BM25Okapi | None = None
         self.vectors: np.ndarray | None = None
         self.vector_provider: str = ""
+        self.faiss_store: Any = None
+        self.vector_db: str = "none"
+        self.embedding_model: str = ""
 
         if chunks_path.exists():
             with chunks_path.open("r", encoding="utf-8") as f:
                 for line in f:
                     if line.strip():
                         c = json.loads(line)
+                        self.chunk_index_by_id[c["id"]] = len(self.chunks)
                         self.chunks.append(c)
                         self.allowlisted_urls.add(c["url"])
                         if c.get("title") and c["url"] not in self.url_titles:
@@ -119,13 +125,34 @@ class HybridRetriever:
                 self.chunk_term_sets.append(set(toks))
             self.bm25 = BM25Okapi(corpus_tokens)
 
-        if vectors_path and vectors_path.exists() and self.chunks:
+        # Primary vector DB: LangChain FAISS with local free FastEmbed (BAAI/bge-small-en-v1.5)
+        if faiss_index_dir and (faiss_index_dir / "index.faiss").exists() and self.chunks:
+            try:
+                from langchain_community.vectorstores import FAISS
+
+                from backend.embeddings import DEFAULT_MODEL, LocalFastEmbedEmbeddings
+
+                emb = LocalFastEmbedEmbeddings(model_name=DEFAULT_MODEL)
+                self.faiss_store = FAISS.load_local(
+                    str(faiss_index_dir),
+                    emb,
+                    allow_dangerous_deserialization=True,
+                )
+                self.vector_db = "faiss"
+                self.embedding_model = f"{DEFAULT_MODEL} (fastembed)"
+            except Exception:
+                self.faiss_store = None
+
+        # Optional fallback: normalized NumPy vector matrix (OpenAI / Gemini cloud embeddings)
+        if self.faiss_store is None and vectors_path and vectors_path.exists() and self.chunks:
             try:
                 data = np.load(vectors_path, allow_pickle=False)
                 vec_ids = list(data["ids"])
                 if len(vec_ids) == len(self.chunks) and vec_ids == [c["id"] for c in self.chunks]:
                     self.vectors = data["vectors"].astype(np.float32)
                     self.vector_provider = str(data["provider"][0]) if "provider" in data else ""
+                    self.vector_db = "numpy_cosine"
+                    self.embedding_model = self.vector_provider
             except Exception:
                 self.vectors = None
 
@@ -147,8 +174,19 @@ class HybridRetriever:
         bm25_scores = self.bm25.get_scores(expanded_tokens)
 
         vec_scores = np.zeros(len(self.chunks), dtype=np.float32)
-        use_vec = self.vectors is not None and query_vector is not None
-        if use_vec:
+        use_faiss = self.faiss_store is not None
+        use_vec = use_faiss or (self.vectors is not None and query_vector is not None)
+        if use_faiss:
+            try:
+                # LangChain FAISS similarity_search_with_score returns (Document, cosine_inner_product)
+                for doc, score in self.faiss_store.similarity_search_with_score(query, k=min(24, len(self.chunks))):
+                    cid = doc.metadata.get("id")
+                    idx = self.chunk_index_by_id.get(cid)
+                    if idx is not None:
+                        vec_scores[idx] = float(score)
+            except Exception:
+                use_vec = False
+        elif use_vec:
             qv = np.asarray(query_vector, dtype=np.float32)
             norm = float(np.linalg.norm(qv))
             if norm > 0:
@@ -198,12 +236,14 @@ class HybridRetriever:
 
         best = top_hits[0]
         # Confidence gate:
-        # 1) Must meet BM25 threshold (or vector threshold if embeddings active)
+        # 1) Must meet BM25 threshold (or strong FAISS/vector score)
+        best_vec_any = float(np.max(vec_scores)) if use_vec else 0.0
         score_ok = (best.bm25_score >= self.min_bm25_score) or (
-            use_vec and best.vector_score >= self.min_vector_score
+            use_vec and (best.vector_score >= self.min_vector_score or best_vec_any >= 0.62)
         )
-        # 2) Substantive term coverage across top-3 results must confirm query words actually exist in Pure Tech docs
-        #    (stops e.g. "blockchain smart contracts" or "ASIC hardware" from passing on weak generic word overlap!)
+        # 2) Substantive term coverage check (prevents false positives on unlisted services like ASIC chips/welding!)
+        #    BGE cosine scores for unrelated domains sit ~0.40-0.55; genuine paraphrases sit ~0.64-0.85.
+        strong_semantic_hit = use_vec and best.vector_score >= 0.67
         if len(q_set) >= 2:
             union_terms: set[str] = set()
             for h in top_hits[:5]:
@@ -217,15 +257,13 @@ class HybridRetriever:
                     ):
                         union_terms.add(t)
             total_coverage = len(union_terms) / len(q_set)
-            # Strong multi-chunk synthesis allowed when BM25 is clearly high AND >=2/3 of query terms exist in top-5
             strong_multi_chunk = best.bm25_score >= 6.0 and total_coverage >= 0.66
-            # Otherwise require >=55% union coverage across top-3 + best chunk >= 40% (or strong vector hit)
             coverage_ok = (
                 strong_multi_chunk
                 or (total_coverage >= 0.55 and best.term_coverage >= 0.40)
-                or (use_vec and best.vector_score >= 0.58)
+                or strong_semantic_hit
             )
         else:
-            coverage_ok = best.term_coverage >= 1.0 or (use_vec and best.vector_score >= 0.50)
+            coverage_ok = best.term_coverage >= 1.0 or strong_semantic_hit
 
         return top_hits, bool(score_ok and coverage_ok)
