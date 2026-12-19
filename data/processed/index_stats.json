@@ -1,0 +1,85 @@
+{
+  "built_at": "2026-12-19T07:19:32.088567+00:00",
+  "crawl": {
+    "total_live_pages": 120,
+    "sitemap_404_count": 3,
+    "skipped_404": [
+      "https://puretechnology.in/blog/cloud-security-ai",
+      "https://puretechnology.in/blog/gcc-evolution-2026",
+      "https://puretechnology.in/blog/vibe-coding-paradigm"
+    ],
+    "discovered_outside_sitemap_count": 39,
+    "discovered_outside_sitemap": [
+      "https://puretechnology.in/blog",
+      "https://puretechnology.in/case-studies/local-gpt-for-secure-financial-operations",
+      "https://puretechnology.in/case-studies/global-recruitment-talent-development-organization",
+      "https://puretechnology.in/case-studies/global-real-estate-b2b-sales-organization",
+      "https://puretechnology.in/case-studies/enterprise-talent-solutions",
+      "https://puretechnology.in/case-studies/enterprise-software-solutions",
+      "https://puretechnology.in/case-studies/paintminds",
+      "https://puretechnology.in/case-studies/global-financial-institution",
+      "https://puretechnology.in/case-studies/professional-event-photography-organization",
+      "https://puretechnology.in/case-studies/safety-dashboard-system",
+      "https://puretechnology.in/case-studies/kpi-dashboard-for-manufacturing",
+      "https://puretechnology.in/case-studies/global-e-learning-digital-marketing-agency-qgenx",
+      "https://puretechnology.in/case-studies/tma-usage-monitoring",
+      "https://puretechnology.in/case-studies/iot-diesel-consumption-system",
+      "https://puretechnology.in/case-studies/global-wellness-spiritual-guidance-platform",
+      "https://puretechnology.in/case-studies/aiml-powered-tire-verification-system",
+      "https://puretechnology.in/case-studies/vehicle-access-management-system",
+      "https://puretechnology.in/case-studies/visitorpass",
+      "https://puretechnology.in/case-studies/bladder-inventory-system",
+      "https://puretechnology.in/case-studies/eu-fintech",
+      "https://puretechnology.in/case-studies/us-health-platform",
+      "https://puretechnology.in/case-studies/warehouse-management-system",
+      "https://puretechnology.in/case-studies/quick-response-board",
+      "https://puretechnology.in/case-studies/mtr-raw-material-report-digitalization",
+      "https://puretechnology.in/case-studies/tqm-powered-digital-portal",
+      "https://puretechnology.in/solutions/intrusion-detection",
+      "https://puretechnology.in/solutions/weapon-detection",
+      "https://puretechnology.in/solutions/fire-smoke-detection",
+      "https://puretechnology.in/solutions/unauthorized-access-alerts",
+      "https://puretechnology.in/solutions/perimeter-monitoring",
+      "https://puretechnology.in/blog/how-to-plan-an-annual-maintenance-budget-for-manufacturing-plants",
+      "https://puretechnology.in/blog/choosing-the-right-mobile-inspection-app-for-your-factory-in-2026",
+      "https://puretechnology.in/blog/building-job-reports-digital-production-reporting-for-smarter-manufacturing",
+      "https://puretechnology.in/blog/smart-fifo-system-intelligent-inventory-management-for-modern-manufacturing",
+      "https://puretechnology.in/blog/how-digital-gt-inventory-management-improves-tbr-curing-efficiency",
+      "https://puretechnology.in/blog/digital-quality-inspection-system-automating-measurement-validation-in-manufacturing",
+      "https://puretechnology.in/blog/oee-dashboard-for-real-time-manufacturing-performance",
+      "https://puretechnology.in/blog/mpqc-planning-digitization-system-transforming-quality-planning-in-manufacturing",
+      "https://puretechnology.in/blog/which-companies-offer-compliant-ai-deployment-services-tailored-for-the-indian-market"
+    ],
+    "errors": []
+  },
+  "clean": {
+    "pages_cleaned": 118,
+    "boilerplate_blocks_removed": 892,
+    "unique_boilerplate_patterns": 82,
+    "total_words": 64234,
+    "categories": {
+      "company": 7,
+      "blog": 10,
+      "careers": 3,
+      "case-study": 23,
+      "hire": 24,
+      "service": 22,
+      "solution": 29
+    }
+  },
+  "chunk": {
+    "total_chunks": 238,
+    "duplicate_chunks_skipped": 0,
+    "chunks_by_category": {
+      "company": 10,
+      "blog": 31,
+      "careers": 4,
+      "case-study": 24,
+      "hire": 24,
+      "service": 44,
+      "solution": 101
+    },
+    "avg_chunk_words": 252.6
+  },
+  "dense_vectors_built": false
+}

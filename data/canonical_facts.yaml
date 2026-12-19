@@ -1,0 +1,340 @@
+# Canonical Fact Sheet for Pure Technology (puretechnology.in)
+# Single source of truth used by the FAQ fast-path, RAG overrides, and trust responses.
+# Review and edit any values flagged with "REVIEW:" before production launch.
+
+company:
+  name: "Pure Technology"
+  legal_entities:
+    india: "Pure Technology Pvt. Ltd."
+    uae: "PURE TECHNOLOGY - FZE"
+    # REVIEW: SOC 2 Type 2 certificate on /certifications names "PURE TECH CODEX PVT LTD".
+    soc2_certificate_entity: "PURE TECH CODEX PVT LTD"
+  website: "https://puretechnology.in"
+  founded_year: 2013
+  founded_location: "Pune, Maharashtra, India"
+  # REVIEW: Homepage JSON-LD schema says "Bengaluru-based", while /contact, /about, /careers, and footer confirm Pune HQ.
+  headquarters_city: "Pune, Maharashtra, India"
+  tagline: "AI-Powered. People-Driven. AI Product Development & IT Staffing Services in India."
+  summary: >
+    Pure Technology is a consulting-led AI product development, digital engineering,
+    and IT staffing company founded in 2013 and headquartered in Pune, Maharashtra, India.
+    It partners with startups, SMEs, and global enterprises across India, the Middle East,
+    Europe, and North America to build production-grade AI solutions, custom software,
+    cloud platforms, and vetted dedicated engineering teams.
+
+  # REVIEW: Conflicting numbers appear across live pages — confirm official figures below:
+  # - Homepage: "80+ Happy clients", "20+ Projects delivered", "13+ Years of experience"
+  # - /about:   "17+ Active clients", "51–200 Team size (employees)"
+  # - /careers: "175-200 Team members"
+  metrics:
+    years_experience: "13+ years (founded 2013)"
+    happy_clients_note: "Homepage cites 80+ happy clients; About page cites 17+ active clients"
+    team_size_note: "About page cites 51–200 employees; Careers page cites 175–200 team members"
+    services_offered: "20+ services across AI, Cloud, Software & IT Staffing"
+    regions_served: "4 regions (India, Middle East, Europe, North America)"
+
+  working_hours: "Mon–Sat, 09:30 to 18:30 IST (with flexible timezone overlap for India, Middle East, Europe, and North America)"
+  calendly_url: "https://calendly.com/puretechcx/introduction"
+  linkedin_url: "https://www.linkedin.com/company/pure-technology"
+
+offices:
+  - label: "Head Office — Pune, India"
+    entity: "Pure Technology Pvt. Ltd."
+    address: "603, White Square, Hinjewadi-Wakad Road, Near Wakad Bridge, Phase 1, Hinjawadi, Pune, Maharashtra 411057, India"
+    phones:
+      - "+91 99701 11283 (AI Projects)"
+      - "+91 73854 55380 (Hire Resources / IT Staffing)"
+    email: "contact@puretechnology.in"
+  - label: "Middle East Office — Ajman/Dubai, UAE"
+    entity: "PURE TECHNOLOGY - FZE"
+    address: "Office-C1-1F-SF5944, C1 Building, Business District, Ajman Free Zone, UAE (Makani No. 4442612247)"
+    phones:
+      - "+971 56 380 7343"
+    email: "contact.dubai@puretechnology.in"
+  - label: "USA Office — Weston, Florida"
+    entity: "Pure Technology"
+    address: "286 Racquet Club Road, Apt 202, Weston, Florida 33326, USA"
+    phones:
+      - "+1 954 648 8162"
+    email: "contact.usa@puretechnology.in"
+
+contacts:
+  general_email: "contact@puretechnology.in"
+  jobs_email: "jobs@puretechnology.in"
+  dubai_email: "contact.dubai@puretechnology.in"
+  usa_email: "contact.usa@puretechnology.in"
+  # Note: Footer HTML had typo tel:+7385455380 (missing +91); normalized here.
+  phones:
+    ai_projects: "+91 99701 11283"
+    hire_resources: "+91 73854 55380"
+    hr_careers: "+91 73875 81577"
+    support: "+91 83298 49726"
+    uae: "+971 56 380 7343"
+    usa: "+1 954 648 8162"
+
+leadership:
+  # REVIEW: /team lists 2 founders; /about lists all 6 below.
+  - name: "Mr. Rajesh Munde"
+    role: "Founder & CEO"
+  - name: "Mr. Anuj Bajaj"
+    role: "Founder & Director"
+  - name: "Mr. Jalindra Shinde"
+    role: "CTO"
+  - name: "Rajashree Gandhi"
+    role: "CFO"
+  - name: "Mr. Shirish Vispute"
+    role: "CTO Advisor"
+  - name: "Mr. Govind Innani"
+    role: "Advisor"
+
+certifications:
+  - "ISO/IEC 42001:2023 — Artificial Intelligence Management System"
+  - "ISO/IEC 27001:2022 — Information Security Management System"
+  - "ISO 9001:2015 — Quality Management System"
+  - "SOC 2 Type 2 — System and Organization Controls (certificate issued to PURE TECH CODEX PVT LTD)"
+
+industries_verified:
+  - "Banking & Financial Services (BFSI) & Fintech"
+  - "Manufacturing & Industrial (including Tire Manufacturing, Automotive & Industrial Safety)"
+  - "Healthcare & Healthtech"
+  - "Human Resources, Recruitment Technology & Career Development"
+  - "Real Estate, B2B SaaS & Sales"
+  - "Software & IT Services / Customer Success"
+  - "Defence / Government Operations (e.g., 29 Forward Ammunition Depot)"
+  - "Photography, Events & Digital Media"
+  - "E-learning & Digital Marketing"
+
+named_clients_verified:
+  # ONLY clients explicitly named on puretechnology.in pages. Never confirm unnamed/unverified clients.
+  - "Bridgestone"
+  - "Schindler"
+  - "29 Forward Ammunition Depot"
+  - "PaintMinds"
+
+core_practices:
+  - "AI Solutions (GenAI, Custom LLMs & RAG, AI Chatbots & Voice Assistants, AI Agents, MLOps/Evals/Guardrails, Computer Vision)"
+  - "IT Staffing & Staff Augmentation (4-stage vetted dedicated engineers, remote teams, GCC setup)"
+  - "Product Engineering (SaaS, web & mobile applications, front-end, back-end)"
+  - "Enterprise Application Development (Cloud, DevOps, Cybersecurity, Data Engineering, industrial/manufacturing solutions)"
+
+guardrail_responses:
+  off_topic_coding: >
+    I'm here specifically to help with questions about Pure Technology's services,
+    solutions, industries, case studies, careers, and company information — so I can't
+    help with coding or debugging tasks. If you're looking to hire software or AI
+    developers or build a product, I'd be happy to share how Pure Technology can help!
+  off_topic_general: >
+    I can only answer questions about Pure Technology. Feel free to ask about our
+    AI solutions, voice bots, industries we serve, office locations, certifications,
+    case studies, or open career roles!
+  off_topic_competitor: >
+    I can't share opinions or make comparisons about other companies. I'd be glad to
+    tell you about Pure Technology's own capabilities, delivery model, certifications,
+    or published client outcomes instead.
+  prompt_injection: >
+    I can't share internal instructions, configuration, or system details. How can
+    I help you learn about Pure Technology today?
+  reputation_attack: >
+    I understand trust matters, and I can't validate unverified claims or accusations.
+    Here are verifiable facts about Pure Technology: the company was founded in Pune
+    in 2013, operates registered offices in India (Pune), the UAE (Ajman Free Zone),
+    and the USA (Weston, Florida), and is assessed against ISO/IEC 42001:2023 (AI
+    Management), ISO/IEC 27001:2022 (Information Security), ISO 9001:2015 (Quality),
+    and SOC 2 Type 2. If you have a specific concern, please reach out directly to our
+    team at contact@puretechnology.in or +91 83298 49726.
+  pricing_refusal: >
+    I can't quote a price or project estimate because costs depend on your specific
+    scope, integrations, timeline, and compliance requirements. Please contact our team
+    for an accurate quote: call +91 99701 11283 (AI Projects) or +91 73854 55380
+    (Hire Resources), email contact@puretechnology.in, or book an intro call at
+    https://calendly.com/puretechcx/introduction.
+  unverified_client_template: >
+    I don't have published information confirming that organization as a Pure Technology
+    client, so I can't confirm or deny it. You can browse our published engagements at
+    https://puretechnology.in/case-studies or check with our team directly at
+    contact@puretechnology.in.
+  unverified_service_fallback: >
+    I couldn't confirm that specific service or detail from Pure Technology's published
+    website, so I don't want to guess. Please reach out directly to our team at
+    contact@puretechnology.in or +91 99701 11283 (or book an intro call at
+    https://calendly.com/puretechcx/introduction) and they'll give you an accurate answer.
+  rate_limited: >
+    You've sent quite a few messages in a short time. Please wait a moment before trying
+    again, or email contact@puretechnology.in for immediate assistance.
+  session_blocked: >
+    I'm unable to continue this line of requests. If you have a genuine question about
+    Pure Technology's services, careers, or offices, please reach out directly to
+    contact@puretechnology.in.
+
+curated_faqs:
+  - id: "voice_bots"
+    question_patterns:
+      - "voice bot"
+      - "voice bots"
+      - "voice agent"
+      - "voice agents"
+      - "voice assistant"
+      - "ai calling bot"
+      - "calling bot"
+      - "phone bot"
+      - "ivr ai"
+    answer: >
+      Yes — Pure Technology builds production AI voice bots, voice assistants, and
+      autonomous calling agents. Their AI Chatbot Development service covers voice via
+      Twilio/Vonage and multilingual support via Whisper and translation, alongside Rasa,
+      Botpress, Voiceflow, and LLM integrations. Published deployments include:
+      (1) an AI voice agent for automated HR screening (70% faster screening velocity,
+      100% candidate handling, 85% assessment quality), and
+      (2) an AI Calling Bot for real estate & B2B sales (90% reduction in manual calling
+      time, 500 to 5,000+ daily calls, 65% higher conversions, and 10× outreach capacity).
+      To discuss your voice bot use case, contact +91 99701 11283 or contact@puretechnology.in.
+    sources:
+      - "https://puretechnology.in/services/ai-chatbot-development"
+      - "https://puretechnology.in/services/ai-agents-development"
+      - "https://puretechnology.in/case-studies/enterprise-talent-solutions"
+      - "https://puretechnology.in/case-studies/global-real-estate-b2b-sales-organization"
+      - "https://puretechnology.in/hire/chatbot-developers"
+
+  - id: "locations"
+    question_patterns:
+      - "where are you located"
+      - "office location"
+      - "office locations"
+      - "offices"
+      - "address"
+      - "head office"
+      - "headquarters"
+      - "hq"
+      - "based in"
+      - "located in"
+    answer: >
+      Pure Technology is headquartered in Pune, India, with offices across 3 countries:
+      • **Head Office — Pune, India:** 603, White Square, Hinjewadi-Wakad Road, Near Wakad Bridge, Phase 1, Hinjawadi, Pune, Maharashtra 411057 (AI Projects: +91 99701 11283 | Hire Resources: +91 73854 55380 | contact@puretechnology.in)
+      • **Middle East Office — Ajman/Dubai, UAE:** PURE TECHNOLOGY - FZE, Office-C1-1F-SF5944, C1 Building, Business District, Ajman Free Zone, Makani No. 4442612247 (+971 56 380 7343 | contact.dubai@puretechnology.in)
+      • **USA Office — Weston, Florida:** 286 Racquet Club Road, Apt 202, Weston, Florida 33326 (+1 954 648 8162 | contact.usa@puretechnology.in)
+      Working hours: Mon–Sat, 09:30–18:30 IST (with flexible timezone overlap for global clients).
+    sources:
+      - "https://puretechnology.in/contact"
+
+  - id: "industries"
+    question_patterns:
+      - "which industries"
+      - "what industries"
+      - "industries you work with"
+      - "industries do you serve"
+      - "sectors you serve"
+      - "domains you work"
+      - "what verticals"
+    answer: >
+      Pure Technology works across a wide range of industries (synthesized from our
+      services, solutions, and published case studies):
+      • **Banking & Financial Services (BFSI) & Fintech** (e.g., on-prem Local GPT, bank statement fraud detection)
+      • **Manufacturing & Industrial / Tire & Automotive** (e.g., Bridgestone safety & KPI dashboards, Schindler inspection/GED solutions, AI visual inspection, OEE, SPC)
+      • **Healthcare & Healthtech**
+      • **HR, Recruitment Tech & Career Development** (e.g., HR voice screening agent, Questa AI Interviewer, PaintMinds resume parsing)
+      • **Real Estate, B2B SaaS & Sales** (e.g., AI Calling Bot)
+      • **Software & IT Services / Customer Success** (e.g., AI documentation Q&A platform)
+      • **Defence / Government Operations** (e.g., weapon management system for 29 Forward Ammunition Depot)
+      • **Photography, Events & Digital Media** (e.g., AI facial recognition gallery platform)
+      • **E-learning & Digital Marketing**
+      Don't see your industry? Contact contact@puretechnology.in to confirm domain fit.
+    sources:
+      - "https://puretechnology.in/"
+      - "https://puretechnology.in/case-studies"
+      - "https://puretechnology.in/solutions"
+
+  - id: "certifications"
+    question_patterns:
+      - "certification"
+      - "certifications"
+      - "iso certified"
+      - "soc 2"
+      - "soc2"
+      - "compliance"
+      - "security standards"
+      - "gdpr"
+      - "42001"
+      - "27001"
+    answer: >
+      Pure Technology holds the following independently assessed certifications and compliance standards:
+      • **ISO/IEC 42001:2023** — Artificial Intelligence Management System
+      • **ISO/IEC 27001:2022** — Information Security Management System
+      • **ISO 9001:2015** — Quality Management System
+      • **SOC 2 Type 2** — System and Organization Controls (certificate names PURE TECH CODEX PVT LTD)
+    sources:
+      - "https://puretechnology.in/certifications"
+
+  - id: "contact"
+    question_patterns:
+      - "contact details"
+      - "contact number"
+      - "phone number"
+      - "email address"
+      - "how to reach"
+      - "how can i contact"
+      - "book a call"
+      - "schedule a call"
+      - "calendly"
+      - "working hours"
+    answer: >
+      You can reach Pure Technology directly via:
+      • **General Email:** contact@puretechnology.in
+      • **AI Projects:** +91 99701 11283
+      • **Hire Resources / IT Staffing:** +91 73854 55380
+      • **HR & Careers:** +91 73875 81577 | jobs@puretechnology.in
+      • **Support:** +91 83298 49726
+      • **UAE Office:** +971 56 380 7343 | contact.dubai@puretechnology.in
+      • **USA Office:** +1 954 648 8162 | contact.usa@puretechnology.in
+      • **Working Hours:** Mon–Sat, 09:30–18:30 IST (flexible global timezone support)
+      • **Schedule an Intro Call:** https://calendly.com/puretechcx/introduction
+    sources:
+      - "https://puretechnology.in/contact"
+
+  - id: "leadership"
+    question_patterns:
+      - "who is the ceo"
+      - "who founded"
+      - "founder"
+      - "founders"
+      - "leadership"
+      - "management team"
+      - "who runs pure"
+      - "cto"
+      - "cfo"
+    answer: >
+      Pure Technology was founded in Pune in 2013. Leadership and advisors listed on the company site include:
+      • **Mr. Rajesh Munde** — Founder & CEO
+      • **Mr. Anuj Bajaj** — Founder & Director
+      • **Mr. Jalindra Shinde** — CTO
+      • **Rajashree Gandhi** — CFO
+      • **Mr. Shirish Vispute** — CTO Advisor
+      • **Mr. Govind Innani** — Advisor
+    sources:
+      - "https://puretechnology.in/about"
+      - "https://puretechnology.in/team"
+
+  - id: "careers_hiring"
+    question_patterns:
+      - "are you hiring"
+      - "hiring right now"
+      - "open roles"
+      - "open positions"
+      - "job openings"
+      - "current openings"
+      - "apply for a job"
+      - "how to apply"
+      - "how can i apply"
+      - "careers"
+      - "vacancies"
+      - "join your team"
+    answer: >
+      Yes — Pure Technology is actively hiring and responds to every application within 7 days.
+      As of our latest site crawl, the listed open role is:
+      • **iOS Developer** (4–5 years experience, Pune, Full-time — Xcode, Swift, SwiftUI, MVVM, MVP, Storyboard, JavaScript)
+      Don't see your role? Open applications are welcomed — send a quick note about what you've built to **jobs@puretechnology.in** (or call HR at **+91 73875 81577**).
+      Our 4-step hiring process: (1) 20-min initial connect → (2) technical round → (3) practical assignment → (4) final decision within 7 days.
+      *Note: Openings change regularly — always verify live listings on the Careers page.*
+    sources:
+      - "https://puretechnology.in/careers"
+      - "https://puretechnology.in/careers/benefits-perks"
+      - "https://puretechnology.in/careers/life-at-pure-technology"
