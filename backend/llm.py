@@ -16,6 +16,25 @@ class LLMAdapter:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.provider = settings.resolve_provider()
+        self.orchestration = "langchain_lcel" if self.provider == "gemini" else "direct"
+        self._lc_rag_chain = None
+        self._lc_rewrite_chain = None
+        if self.provider == "gemini" and self.settings.gemini_api_key:
+            try:
+                from backend.lc_pipeline import build_grounded_rag_chain, build_query_rewrite_chain
+
+                self._lc_rag_chain = build_grounded_rag_chain(
+                    api_key=self.settings.gemini_api_key,
+                    model=self.settings.gemini_model,
+                )
+                self._lc_rewrite_chain = build_query_rewrite_chain(
+                    api_key=self.settings.gemini_api_key,
+                    model=self.settings.gemini_model,
+                )
+            except Exception:
+                self._lc_rag_chain = None
+                self._lc_rewrite_chain = None
+                self.orchestration = "direct"
 
     def embed_query(self, text: str, vector_provider: str = "") -> np.ndarray | None:
         """Compute dense query vector matching the index vector provider."""
@@ -87,7 +106,10 @@ class LLMAdapter:
         user_p = f"<query>{query}</query>"
         try:
             if self.provider == "gemini":
-                raw = self._call_gemini(sys_p, user_p)
+                if self._lc_rewrite_chain is not None:
+                    raw = self._lc_rewrite_chain.invoke({"system_prompt": sys_p, "query": query})
+                else:
+                    raw = self._call_gemini(sys_p, user_p)
             elif self.provider == "openai":
                 raw = self._call_openai(sys_p, user_p)
             else:
@@ -102,6 +124,11 @@ class LLMAdapter:
         return cleaned
 
     def _call_gemini(self, system_prompt: str, user_prompt: str) -> str:
+        # Primary path: real LangChain LCEL chain (ChatPromptTemplate | ChatGoogleGenerativeAI | StrOutputParser)
+        if self._lc_rag_chain is not None:
+            return self._lc_rag_chain.invoke(
+                {"system_prompt": system_prompt, "user_prompt": user_prompt}
+            ).strip()
         model = self.settings.gemini_model
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         payload = {

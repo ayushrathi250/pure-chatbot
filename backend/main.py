@@ -76,9 +76,10 @@ def init_app_state(settings: Settings | None = None) -> AppState:
     else:
         state.index_stats = {}
     logger.info(
-        "Loaded %d chunks, provider=%s, vectors=%s",
+        "Loaded %d chunks, provider=%s, orchestration=%s, vectors=%s",
         len(state.retriever.chunks),
         state.llm.provider,
+        state.llm.orchestration,
         "enabled" if state.retriever.vectors is not None else "disabled",
     )
     return state
@@ -322,6 +323,7 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "provider": state.llm.provider,
+        "orchestration": state.llm.orchestration,
         "chunks_loaded": len(state.retriever.chunks),
         "dense_vectors": state.retriever.vectors is not None,
         "response_mode": state.settings.response_mode,
