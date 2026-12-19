@@ -84,6 +84,13 @@ def init_app_state(settings: Settings | None = None) -> AppState:
     return state
 
 
+def ensure_state() -> AppState:
+    """Lazy safety guard against Streamlit hot-reloads replacing module-level state."""
+    if not hasattr(state, "sessions") or not hasattr(state, "retriever"):
+        init_app_state()
+    return state
+
+
 def format_sources(urls: list[str]) -> list[dict[str, str]]:
     title_map = getattr(state.retriever, "url_titles", {})
     out = []
@@ -135,6 +142,7 @@ def default_cta(category: str) -> dict[str, str] | None:
 
 
 def process_chat(message: str, session_id: str | None, client_ip: str = "local") -> ChatResponse:
+    ensure_state()
     t0 = time.perf_counter()
     sid = (session_id or str(uuid.uuid4()))[:64]
 
@@ -297,6 +305,7 @@ app.add_middleware(
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
+    ensure_state()
     return {
         "status": "ok",
         "provider": state.llm.provider,
@@ -308,6 +317,7 @@ def health() -> dict[str, Any]:
 
 @app.get("/api/stats")
 def stats() -> dict[str, Any]:
+    ensure_state()
     return state.index_stats
 
 

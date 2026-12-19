@@ -10,7 +10,7 @@ import uuid
 
 import streamlit as st
 
-from backend.main import init_app_state, process_chat
+from backend.main import ensure_state, init_app_state, process_chat
 
 st.set_page_config(
     page_title="Pure Technology AI Assistant",
@@ -24,7 +24,8 @@ def load_backend():
     return init_app_state()
 
 
-state = load_backend()
+load_backend()
+state = ensure_state()
 
 if "session_id" not in st.session_state:
     st.session_state.session_id = f"st-{uuid.uuid4().hex[:10]}"
