@@ -48,21 +48,8 @@ if "pending_prompt" not in st.session_state:
 
 # --- Sidebar ---
 with st.sidebar:
-    st.title("Pure Tech AI")
-    st.caption("Grounded strictly in `puretechnology.in`")
-
-    clean_stats = state.index_stats.get("clean", {})
-    chunk_stats = state.index_stats.get("chunk", {})
-    col1, col2 = st.columns(2)
-    col1.metric("Live Pages", clean_stats.get("pages_cleaned", "—"))
-    col2.metric("Chunks", chunk_stats.get("total_chunks", len(state.retriever.chunks)))
-
-    st.info(
-        f"**Provider:** `{state.llm.provider}`  \n"
-        f"**Orchestration:** `{state.llm.orchestration}`  \n"
-        f"**Vector DB:** `{state.retriever.vector_db}`  \n"
-        f"**Embeddings:** `{state.retriever.embedding_model or 'BM25 + FAQ'}`"
-    )
+    st.title("Pure Technology")
+    st.caption("Official AI Assistant")
 
     st.subheader("Popular questions")
     quick_qs = [
@@ -79,7 +66,13 @@ with st.sidebar:
             st.session_state.pending_prompt = q
 
     st.divider()
-    show_debug = st.toggle("Show source & latency details", value=False)
+    st.subheader("Need a human?")
+    st.markdown(
+        "📧 [contact@puretechnology.in](mailto:contact@puretechnology.in)  \n"
+        "📞 +91 99701 11283  \n"
+        "🕒 Mon–Sat, 09:30–18:30 IST"
+    )
+    st.link_button("📅 Book an Intro Call", "https://calendly.com/puretechcx/introduction", use_container_width=True)
     if st.button("Clear chat", type="secondary", use_container_width=True):
         st.session_state.session_id = f"st-{uuid.uuid4().hex[:10]}"
         st.session_state.messages = st.session_state.messages[:1]
@@ -104,12 +97,6 @@ for msg in st.session_state.messages:
             cta = msg.get("cta")
             if cta and cta.get("url"):
                 st.link_button(f"📅 {cta.get('label', 'Book a Call')}", cta["url"])
-
-            meta = msg.get("meta")
-            if show_debug and meta and meta.get("mode") != "greeting":
-                st.caption(
-                    f"source mode: `{meta.get('mode')}` · latency: `{meta.get('latency_ms')} ms`"
-                )
 
 # Handle input from either chat box or sidebar buttons
 typed_prompt = st.chat_input("Ask about services, voice bots, industries, offices, or jobs...")

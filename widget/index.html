@@ -89,11 +89,6 @@
       IT staffing, industries, offices, certifications, and open career roles. Every answer links
       directly to the relevant page on <strong>puretechnology.in</strong> so you can read more.
     </p>
-    <div class="grid">
-      <div class="box"><strong>Indexed Pages</strong><span id="stat-pages">Loading...</span></div>
-      <div class="box"><strong>Knowledge Chunks</strong><span id="stat-chunks">Loading...</span></div>
-      <div class="box"><strong>LLM Mode</strong><span id="stat-provider">Loading...</span></div>
-    </div>
     <div class="prompts">
       <strong>Popular questions to ask:</strong>
       <ul>
@@ -104,29 +99,12 @@
         <li>"What certifications do you hold?" &amp; "Are you hiring?"</li>
       </ul>
     </div>
-    <div class="status" id="status-line">Checking <code>/api/health</code>...</div>
+    <div class="status">
+      Prefer to speak with our team? Email <a href="mailto:contact@puretechnology.in">contact@puretechnology.in</a>
+      or call <strong>+91 99701 11283</strong> (Mon–Sat, 09:30–18:30 IST).
+    </div>
   </main>
 
-  <script>
-    fetch("/api/health")
-      .then((r) => r.json())
-      .then((h) => {
-        document.getElementById("stat-chunks").textContent = h.chunks_loaded + " clean chunks";
-        document.getElementById("stat-provider").textContent = h.provider + (h.dense_vectors ? " + dense vectors" : " + BM25 + FAQ");
-        document.getElementById("status-line").textContent = "Server healthy · Safe response mode: " + h.response_mode;
-      })
-      .catch(() => {
-        document.getElementById("status-line").textContent = "Could not connect to /api/health.";
-      });
-    fetch("/api/stats")
-      .then((r) => r.json())
-      .then((s) => {
-        if (s && s.clean) {
-          document.getElementById("stat-pages").textContent = s.clean.pages_cleaned + " live pages (" + s.crawl.sitemap_404_count + " 404s excluded)";
-        }
-      })
-      .catch(() => {});
-  </script>
   <script src="/widget/widget.js" data-api="/api/chat" data-open="true" defer></script>
 </body>
 </html>
