@@ -88,7 +88,7 @@
       <input type="text" class="pt-input" id="pt-input" placeholder="Ask about services, voice bots, offices, jobs..." maxlength="600" autocomplete="off" />
       <button type="submit" class="pt-send-btn" id="pt-send">Send</button>
     </form>
-    <div class="pt-footnote">Grounded strictly in Pure Technology's published info · No made-up quotes</div>
+    <div class="pt-footnote">Pure Technology AI Assistant · Verified answers with source links</div>
   `;
 
   document.body.appendChild(launcher);
