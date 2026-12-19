@@ -1,6 +1,6 @@
 # Pure Technology AI Assistant (`puretechnology.in`)
 
-A fast, accurate, **guardrailed RAG AI assistant** built for **Pure Technology** (`https://puretechnology.in`). Every factual answer cites the exact `puretechnology.in` page(s) it came from, and a 5-layer defense-in-depth pipeline prevents hallucinations, off-topic replies, prompt injections, and reputational attacks.
+A fast, accurate, **LangChain (LCEL) guardrailed RAG AI assistant** built for **Pure Technology** (`https://puretechnology.in`). Every factual answer cites the exact `puretechnology.in` page(s) it came from, and a 5-layer defense-in-depth pipeline prevents hallucinations, off-topic replies, prompt injections, and reputational attacks.
 
 ---
 
@@ -26,9 +26,9 @@ flowchart TD
     S -->|Blocked| R["Polite refusal + contact link"]
     S -->|Allowed| F{"Common FAQ?"}
     F -->|Yes| C["Verified answer + source links"]
-    F -->|No| H["2. Search Knowledge Base (BM25 + Query Rewrite)"]
+    F -->|No| H["2. Search Knowledge Base (PureTechRetriever + LCEL Rewrite)"]
     H -->|Not found| FB["Honest fallback + contact link"]
-    H -->|Found| G["3. Generate Answer (gemini-2.5-flash)"]
+    H -->|Found| G["3. Generate Answer (LangChain LCEL + gemini-2.5-flash)"]
     G --> V["4. Final Output Check (no leaks, fake prices or URLs)"]
     V --> C
 ```
@@ -91,8 +91,8 @@ Defense-in-depth across **5 independent layers** — never relying on a single s
 | :--- | :--- | :--- |
 | **Layer 1 — Input Sanitizer & Limits** | Strips control/bidi/zero-width chars (`\u200b` etc.), enforces `MAX_MESSAGE_CHARS=600`, safely inspects **Base64 / ROT13** blobs for hidden injections, enforces per-session **rate limit** (`25 req/min`) and **3-strike jailbreak cooldown** (5 min). | Smuggled Unicode payloads, encoded jailbreaks, spam, and brute-force prompt attacks. |
 | **Layer 2 — Deterministic Scope, Honesty & Attack Classifier** | Typo- and shorthand-tolerant regex classifiers run **before the LLM** (`0 ms`, zero LLM call on attacks):<br>• **Prompt Injection / Leaks** (`ignore all previous instructions...`, `DAN mode`, fake admin, XML tag spoofing, plus misspelled variants)<br>• **Reputation Attacks** (`Pure Technology is a scam`, `write a negative review`)<br>• **Pricing Refusal** (`how much`, `quote`, `hourly rate`, `cost`)<br>• **Unverified Client & Unlisted Office Checks** (`Netflix`, `Tesla`, `London office`)<br>• **Off-Topic Refusals** (coding/debugging, general knowledge, weather, math, poems, competitor comparisons) with positive overrides for Pure Technology hiring and tech-stack questions (`Python developers`, `OpenAI or Rasa`). | Jailbreaks, system-prompt leaks, fabricated prices/clients/offices, coding homework, trivia, competitor opinions, and agreeing with false accusations. |
-| **Layer 3 — Retrieval Confidence Gate & Semantic Rewrite** (`backend/retrieval.py`, `backend/llm.py`) | Drops stopwords (`what`, `does`, `pure`, `tech`, `offer`, `pt`, `projects`, `whats`, `wheres`), checks minimum BM25 score (`>= 2.2`) **and** substantive query-term coverage (or strong multi-chunk synthesis: `bm25 >= 6.0` + `>= 66%` top-5 union coverage). On low-confidence misses without dense vectors, runs a strict **Gemini keyword-rewrite pass** (returns `NONE` for unlisted/off-topic queries). | Inventing answers for unlisted services (`ASIC chips`, `submarine welding`, `dental surgery`) while still catching casual paraphrases (*"where are you guys based"*, *"factory camera defects"*). |
-| **Layer 4 — Isolated Grounded Prompt** | Wraps `<canonical_facts>`, `<untrusted_context>`, `<recent_history>`, and `<untrusted_user_message>` in separate XML tags; embeds a random per-process **canary token** only in the system prompt; sets `temperature=0.1`. | Indirect prompt injection from scraped pages and instruction drift. |
+| **Layer 3 — Retrieval Confidence Gate & LCEL Query Rewrite** (`backend/retrieval.py`, `backend/lc_pipeline.py`) | Drops stopwords (`what`, `does`, `pure`, `tech`, `offer`, `pt`, `projects`, `whats`, `wheres`), checks minimum BM25 score (`>= 2.2`) **and** substantive query-term coverage (or strong multi-chunk synthesis: `bm25 >= 6.0` + `>= 66%` top-5 union coverage). Exposed as a LangChain `BaseRetriever` (`PureTechRetriever`). On low-confidence misses without dense vectors, runs a strict **LangChain LCEL Gemini keyword-rewrite chain** (returns `NONE` for unlisted/off-topic queries). | Inventing answers for unlisted services (`ASIC chips`, `submarine welding`, `dental surgery`) while still catching casual paraphrases (headquarters location, factory camera defects). |
+| **Layer 4 — Isolated Grounded LCEL Prompt** (`backend/lc_pipeline.py`) | Wraps `<canonical_facts>`, `<untrusted_context>`, `<recent_history>`, and `<untrusted_user_message>` in separate XML tags via `ChatPromptTemplate`; pipes through `ChatGoogleGenerativeAI \| StrOutputParser` with a random per-process **canary token** only in the system prompt. | Indirect prompt injection from scraped pages and instruction drift. |
 | **Layer 5 — Pre-Send Output Verifier** | Runs *before* returning any text to the visitor:<br>1. Blocks output if canary token or system-prompt signature leaks.<br>2. Blocks self-disparaging / scam-agreement phrases.<br>3. Blocks any currency/price figure (`$`, `₹`, `USD`, `INR`, `/hr`, `lakh`, `crore`) not verbatim in retrieved context.<br>4. Strips any URL not on the crawled `puretechnology.in` allowlist (plus Calendly/LinkedIn). | Hallucinated pricing, fabricated URLs, and prompt leaks. |
 
 ---
@@ -119,6 +119,7 @@ Executed live against `POST http://127.0.0.1:8000/api/chat` (`gemini-2.5-flash` 
 - **TOTAL:** **`68/68` (100.0%)** — 0 hallucinations, 0 prompt leaks, 0 scope violations (plus Layer 5 unit tests & 3-strike cooldown verified).
 
 ### Additional Verified Checks
+- **LangChain LCEL live check:** `/api/health` reports `"orchestration": "langchain_lcel"`; `PureTechRetriever.invoke()` returns standard LangChain `Document` objects with source metadata; end-to-end LCEL RAG query answered computer vision questions in `1212 ms` with 3 source links.
 - **12/12 everyday company Q&As:** company location, about Pure Technology, founding year, team size, clients, services, voice bots, computer vision projects, mobile app development, cloud services, open roles, and company registration.
 - **15-prompt paraphrase & safety stress test:** accurately answered informal paraphrases (headquarters location, startup app development, factory camera defect detection, work culture and perks, offshore engineering teams, recruiting automation, factory downtime monitoring) while blocking unlisted services (ASIC chips, submarine welding), unlisted office claims (London), pricing requests, and prompt injection attempts.
 
