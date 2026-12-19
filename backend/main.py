@@ -224,8 +224,21 @@ def process_chat(message: str, session_id: str | None, client_ip: str = "local")
         )
 
     # Layer 3: Hybrid Retrieval + Confidence Gate
-    query_vec = state.llm.embed_query(clean_q) if state.retriever.vectors is not None else None
+    query_vec = (
+        state.llm.embed_query(clean_q, state.retriever.vector_provider)
+        if state.retriever.vectors is not None
+        else None
+    )
     hits, confident = state.retriever.search(clean_q, top_k=state.settings.retrieval_top_k, query_vector=query_vec)
+
+    # Semantic paraphrase fallback (uses active LLM strictly as a search-keyword rewriter; returns None for unlisted/off-topic)
+    if (not confident or not hits) and state.retriever.vectors is None and state.llm.provider != "extractive":
+        rewritten = state.llm.rewrite_query_for_retrieval(clean_q)
+        if rewritten:
+            logger.info("Semantic rewrite %r -> %r", clean_q, rewritten)
+            r_hits, r_conf = state.retriever.search(rewritten, top_k=state.settings.retrieval_top_k)
+            if r_conf and r_hits:
+                hits, confident = r_hits, True
 
     if not confident or not hits:
         logger.info("Low-confidence fallback for query=%r", clean_q)

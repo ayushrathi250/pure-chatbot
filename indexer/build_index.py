@@ -32,7 +32,22 @@ def build_embeddings_if_configured(chunks_path: Path, vectors_path: Path) -> boo
     vectors: list[list[float]] = []
 
     with httpx.Client(timeout=45.0) as client:
-        if gemini_key:
+        if openai_key:
+            model = os.getenv("OPENAI_EMBED_MODEL", "text-embedding-3-small")
+            headers = {"Authorization": f"Bearer {openai_key}"}
+            batch_size = 64
+            for i in range(0, len(texts), batch_size):
+                batch = texts[i : i + batch_size]
+                r = client.post(
+                    "https://api.openai.com/v1/embeddings",
+                    headers=headers,
+                    json={"model": model, "input": batch},
+                )
+                r.raise_for_status()
+                for item in sorted(r.json()["data"], key=lambda x: x["index"]):
+                    vectors.append(item["embedding"])
+            provider = f"openai:{model}"
+        else:
             model = os.getenv("GEMINI_EMBED_MODEL", "text-embedding-004")
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:batchEmbedContents"
             headers = {"x-goog-api-key": gemini_key}
@@ -50,21 +65,6 @@ def build_embeddings_if_configured(chunks_path: Path, vectors_path: Path) -> boo
                 for emb in r.json()["embeddings"]:
                     vectors.append(emb["values"])
             provider = f"gemini:{model}"
-        else:
-            model = os.getenv("OPENAI_EMBED_MODEL", "text-embedding-3-small")
-            headers = {"Authorization": f"Bearer {openai_key}"}
-            batch_size = 64
-            for i in range(0, len(texts), batch_size):
-                batch = texts[i : i + batch_size]
-                r = client.post(
-                    "https://api.openai.com/v1/embeddings",
-                    headers=headers,
-                    json={"model": model, "input": batch},
-                )
-                r.raise_for_status()
-                for item in sorted(r.json()["data"], key=lambda x: x["index"]):
-                    vectors.append(item["embedding"])
-            provider = f"openai:{model}"
 
     mat = np.asarray(vectors, dtype=np.float32)
     norms = np.linalg.norm(mat, axis=1, keepdims=True)
